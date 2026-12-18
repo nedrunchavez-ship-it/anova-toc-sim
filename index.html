@@ -25,13 +25,23 @@
     font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Segoe UI", sans-serif;
     user-select: none;
   }
-  #canvas-wrap { position: fixed; inset: 0; z-index: 1; }
+  #canvas-wrap {
+    position: fixed;
+    top: 76px; bottom: 62px; left: 292px; right: 312px;
+    z-index: 1;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(148, 163, 184, 0.16);
+    background: var(--bg);
+    transition: left 0.28s ease, right 0.28s ease;
+  }
+  body.zen-mode #canvas-wrap { left: 12px; right: 12px; }
   canvas { display: block; width: 100%; height: 100%; }
 
   /* Top Header */
   .topbar {
-    position: fixed; top: 14px; left: 16px; right: 16px; z-index: 20;
-    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    position: fixed; top: 10px; left: 12px; right: 12px; z-index: 20;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px;
     pointer-events: none;
   }
   .brand-pill, .top-actions {
@@ -74,20 +84,20 @@
 
   /* Side Panels */
   .side-panel {
-    position: fixed; top: 82px; bottom: 72px; z-index: 15;
-    width: 304px; overflow-y: auto;
+    position: fixed; top: 76px; bottom: 12px; z-index: 15;
+    width: 272px; overflow-y: auto;
     background: var(--panel); border: 1px solid var(--panel-border);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border-radius: 16px; padding: 14px;
+    border-radius: 16px; padding: 12px;
     box-shadow: 0 18px 42px rgba(0,0,0,0.5);
     transition: transform 0.28s ease, opacity 0.28s ease;
   }
   .side-panel::-webkit-scrollbar { width: 5px; }
   .side-panel::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.25); border-radius: 4px; }
-  .left-panel { left: 16px; }
-  .right-panel { right: 16px; width: 326px; }
-  body.zen-mode .left-panel { transform: translateX(-340px); opacity: 0; pointer-events: none; }
-  body.zen-mode .right-panel { transform: translateX(360px); opacity: 0; pointer-events: none; }
+  .left-panel { left: 12px; }
+  .right-panel { right: 12px; width: 292px; }
+  body.zen-mode .left-panel { transform: translateX(-320px); opacity: 0; pointer-events: none; }
+  body.zen-mode .right-panel { transform: translateX(340px); opacity: 0; pointer-events: none; }
 
   .sec-title {
     font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.8px;
@@ -179,13 +189,15 @@
 
   /* Bottom Coaching Ticker */
   .ticker {
-    position: fixed; left: 16px; right: 16px; bottom: 14px; z-index: 20;
+    position: fixed; left: 292px; right: 312px; bottom: 12px; z-index: 20;
     background: var(--panel); border: 1px solid var(--panel-border);
     backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
-    border-radius: 13px; padding: 10px 16px;
-    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+    border-radius: 13px; padding: 9px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
     box-shadow: 0 10px 30px rgba(0,0,0,0.45);
+    transition: left 0.28s ease, right 0.28s ease;
   }
+  body.zen-mode .ticker { left: 12px; right: 12px; }
   .ticker-tag {
     padding: 4px 9px; border-radius: 7px; font-size: 11px; font-weight: 800;
     background: rgba(56,189,248,0.18); color: #7dd3fc; white-space: nowrap;
@@ -203,15 +215,18 @@
   .tt-head { font-weight: 800; font-size: 13px; margin-bottom: 4px; display: flex; justify-content: space-between; }
   .tt-line { color: #cbd5e1; font-size: 11.5px; margin-top: 2px; }
 
-  @media (max-width: 1100px) {
-    .left-panel { width: 256px; }
-    .right-panel { width: 276px; }
+  @media (max-width: 1220px) {
+    .left-panel { width: 238px; }
+    .right-panel { width: 254px; }
+    #canvas-wrap { left: 258px; right: 274px; }
+    .ticker { left: 258px; right: 274px; }
     .ticker-hint { display: none; }
   }
 
   canvas { touch-action: none; }
   .mobile-fab-bar { display: none; }
   @media (max-width: 860px) {
+    #canvas-wrap { top: 0; bottom: 0; left: 0; right: 0; border-radius: 0; border: none; }
     .topbar { top: 8px; left: 8px; right: 8px; flex-wrap: wrap; gap: 6px; }
     .brand-pill { padding: 7px 10px; gap: 8px; width: 100%; justify-content: space-between; }
     .brand-sub { display: none; }
@@ -552,9 +567,11 @@
   scene.background = new THREE.Color(0x070d19);
   scene.fog = new THREE.FogExp2(0x070d19, 0.015);
 
-  const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 160);
+  const initW = Math.max(320, container.clientWidth || window.innerWidth);
+  const initH = Math.max(240, container.clientHeight || window.innerHeight);
+  const camera = new THREE.PerspectiveCamera(42, initW / initH, 0.1, 200);
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setSize(initW, initH);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -587,6 +604,10 @@
   const bottleneckGlow = new THREE.PointLight(0xef4444, 0, 11);
   bottleneckGlow.position.set(-2.6, 3.2, 0);
   scene.add(bottleneckGlow);
+
+  const stationAGlow = new THREE.PointLight(0x38bdf8, 0, 9);
+  stationAGlow.position.set(-7.8, 2.8, 0);
+  scene.add(stationAGlow);
 
   // Floor & Architectural Grid
   const floor = new THREE.Mesh(
@@ -627,9 +648,10 @@
   const stationMeshes = [];
   const stationSignTextures = [];
   let bottleneckRingMat = null;
-  let stationAIdleBadge = null;
+  let stationARingMat = null;
+  let stationAPulseTimer = 0;
 
-  function drawSignCanvas(canvas, st, queueLen, usedCap, mode, isIdleProtected) {
+  function drawSignCanvas(canvas, st, queueLen, usedCap, mode, isIdleProtected, processedCount = 0) {
     const ctx = canvas.getContext('2d');
     const w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
@@ -668,7 +690,10 @@
       ctx.font = 'bold 24px "PingFang SC","Microsoft YaHei",sans-serif';
       if (isIdleProtected) {
         ctx.fillStyle = '#7dd3fc';
-        ctx.fillText('待命护瓶颈 (0积压)', w / 2, 152);
+        ctx.fillText('待命护瓶颈 (主动停投)', w / 2, 152);
+      } else if (st.code === 'A' && queueLen === 0 && processedCount > 0) {
+        ctx.fillStyle = '#38bdf8';
+        ctx.fillText(`当日经手: ${processedCount} 张  |  日耗: ${usedCap}/${st.cap}`, w / 2, 152);
       } else {
         ctx.fillStyle = isBAlert ? '#f87171' : '#e2e8f0';
         ctx.fillText(`桌面积压: ${queueLen} 张  |  日耗: ${usedCap}/${st.cap}`, w / 2, 152);
@@ -726,6 +751,17 @@
     const rimBack = rimFront.clone();
     rimBack.position.z = -d / 2 + 0.02;
     group.add(rimFront, rimBack);
+
+    // Active processing ring on floor for Station A
+    if (st.code === 'A') {
+      stationARingMat = new THREE.MeshBasicMaterial({
+        color: 0x38bdf8, transparent: true, opacity: 0.0, side: THREE.DoubleSide
+      });
+      const ringA = new THREE.Mesh(new THREE.RingGeometry(2.45, 2.78, 48), stationARingMat);
+      ringA.rotation.x = -Math.PI / 2;
+      ringA.position.y = 0.03;
+      group.add(ringA);
+    }
 
     // Bottleneck alert ring on floor for Station B
     if (st.code === 'B') {
@@ -912,7 +948,7 @@
     tokenGroup.position.set(0.55, 0.14, -0.25);
     mesh.add(tokenGroup);
 
-    return { mesh, canvas, tex, tokenGroup, anim: null };
+    return { mesh, canvas, tex, tokenGroup, anim: null, animQueue: [] };
   }
 
   function createTokenMesh() {
@@ -966,6 +1002,7 @@
     qs: [[], [], [], []],
     done: [],
     usedCap: [0, 0, 0, 0],
+    passedACount: 0,
     wipHist: [],
     bqHist: [],
     resultsCache: { 1: null, 2: null, 3: null },
@@ -1008,13 +1045,53 @@
 
   function animateCardTo(card, target, arcHeight = 1.6, dur = 0.55) {
     const obj = cards3D[card.id - 1];
+    obj.animQueue = [];
     obj.anim = {
       start: obj.mesh.position.clone(),
       end: target.clone(),
       arc: arcHeight,
       t: 0,
-      dur: dur / Math.max(0.6, Math.min(2.2, state.speed)),
+      dur: dur / Math.max(0.6, Math.min(2.6, state.speed)),
     };
+  }
+
+  function animateCardViaStationA(card, aSpot, targetB, idxInBatch) {
+    const obj = cards3D[card.id - 1];
+    const spd = Math.max(0.6, Math.min(2.6, state.speed));
+    const startPos = obj.mesh.position.clone();
+    // Stagger cards slightly so they visibly land on Station A one after another
+    const stagger = idxInBatch * 0.045;
+    obj.anim = {
+      start: startPos,
+      end: aSpot.clone(),
+      arc: 1.55,
+      t: -stagger / (0.28 / spd),
+      dur: 0.28 / spd,
+      onDone: () => {
+        // Flash Station A processing halo & tick A boxes green right on Station A's desk!
+        stationAPulseTimer = 0.55;
+        drawCardFace(obj.canvas, card);
+        obj.tex.needsUpdate = true;
+      }
+    };
+    obj.animQueue = [
+      {
+        // Dwell briefly on Station A tabletop so team clearly sees A processing!
+        start: aSpot.clone(),
+        end: aSpot.clone(),
+        arc: 0.0,
+        t: 0,
+        dur: 0.28 / spd,
+      },
+      {
+        // Launch from Station A -> Station B
+        start: aSpot.clone(),
+        end: targetB.clone(),
+        arc: 1.65,
+        t: 0,
+        dur: 0.30 / spd,
+      }
+    ];
   }
 
   function initRound(resetPlaying = true) {
@@ -1022,6 +1099,8 @@
     state.day = 0;
     state.dayTimer = 0;
     state.usedCap = [0, 0, 0, 0];
+    state.passedACount = 0;
+    stationAPulseTimer = 0;
     state.wipHist = [];
     state.bqHist = [];
     state.done = [];
@@ -1043,6 +1122,7 @@
         c.stage = 'IN';
         c.hasToken = false;
         cards3D[i].anim = null;
+        cards3D[i].animQueue = [];
       });
     }
     state.unrel = [...state.cards];
@@ -1083,6 +1163,7 @@
     const day = state.day;
     let releasedCount = 0;
     let tokensReturned = 0;
+    const releasedToday = new Set();
 
     // 1. Release step
     if (state.mode === 1 || state.mode === 2) {
@@ -1093,6 +1174,7 @@
           c.stage = 0;
           c.hasToken = false;
           state.qs[0].push(c);
+          releasedToday.add(c.id);
           releasedCount++;
         }
       }
@@ -1103,6 +1185,7 @@
         c.stage = 0;
         c.hasToken = true;
         state.qs[0].push(c);
+        releasedToday.add(c.id);
         releasedCount++;
       }
     }
@@ -1158,23 +1241,41 @@
     for (let s = 1; s < 4; s++) state.qs[s].push(...moved[s]);
     state.done.push(...newlyDone);
     state.usedCap = usedCap;
+    const passedAIds = new Set(moved[1].map(c => c.id));
+    state.passedACount = moved[1].length;
 
     const wip = state.qs[0].length + state.qs[1].length + state.qs[2].length + state.qs[3].length;
     const bq = state.qs[1].length;
     state.wipHist.push(wip);
     state.bqHist.push(bq);
 
-    // 4. Refresh 3D cards & trigger smooth flight arcs
+    // 4. Refresh 3D cards & trigger smooth flight arcs (2-stage IN -> A -> B hop so Station A is unmistakably visible!)
+    let aBatchIdx = 0;
     state.cards.forEach((c, i) => {
       const obj = cards3D[i];
-      drawCardFace(obj.canvas, c);
-      obj.tex.needsUpdate = true;
       obj.tokenGroup.visible = (state.mode === 3 && c.hasToken);
       const target = getCardTargetPose(c);
-      const dist = obj.mesh.position.distanceTo(target);
-      if (dist > 0.04) {
-        const arc = dist > 2.2 ? 2.1 : 0.35;
-        animateCardTo(c, target, arc, dist > 2.2 ? 0.58 : 0.32);
+
+      if (releasedToday.has(c.id) && passedAIds.has(c.id)) {
+        // Draw card temporarily with A unchecked until it touches down on Station A
+        const preACard = { ...c, rem: [c.total[0], c.rem[1], c.rem[2], c.rem[3]] };
+        drawCardFace(obj.canvas, preACard);
+        obj.tex.needsUpdate = true;
+        const aSpot = new THREE.Vector3(
+          STATIONS[1].x + (aBatchIdx === 0 ? -0.65 : (aBatchIdx === 1 ? 0.65 : 0)),
+          0.68 + (aBatchIdx >= 2 ? 0.165 : 0),
+          aBatchIdx >= 2 ? 0.65 : -0.35
+        );
+        animateCardViaStationA(c, aSpot, target, aBatchIdx);
+        aBatchIdx++;
+      } else {
+        drawCardFace(obj.canvas, c);
+        obj.tex.needsUpdate = true;
+        const dist = obj.mesh.position.distanceTo(target);
+        if (dist > 0.04) {
+          const arc = dist > 2.2 ? 2.0 : 0.35;
+          animateCardTo(c, target, arc, dist > 2.2 ? 0.55 : 0.32);
+        }
       }
     });
 
@@ -1229,7 +1330,8 @@
     stationSignTextures.forEach((item, idx) => {
       const used = idx >= 1 && idx <= 4 ? state.usedCap[idx - 1] : 0;
       const isIdleProt = (state.mode === 3 && idx === 1 && state.day > 0 && used === 0 && state.unrel.length > 0);
-      drawSignCanvas(item.canvas, item.st, counts[idx], used, state.mode, isIdleProt);
+      const procCnt = idx === 1 ? state.passedACount : 0;
+      drawSignCanvas(item.canvas, item.st, counts[idx], used, state.mode, isIdleProt, procCnt);
       item.tex.needsUpdate = true;
     });
   }
@@ -1365,38 +1467,52 @@
     document.getElementById('ticker-msg').textContent = msg;
   }
 
-  // ==================== 7. CUSTOM SMOOTH ORBIT CAMERA ====================
+  // ==================== 7. CUSTOM SMOOTH ORBIT CAMERA (AUTO-FIT STAGE) ====================
+  let currentCamPreset = 'iso';
+
+  function computeFitRadius(halfWidth, minRadius) {
+    const w = Math.max(320, container.clientWidth || window.innerWidth);
+    const h = Math.max(240, container.clientHeight || window.innerHeight);
+    const aspect = w / h;
+    const vFovRad = camera.fov * Math.PI / 180;
+    const tanHalfH = Math.tan(vFovRad / 2) * aspect;
+    const needed = (halfWidth / Math.max(0.22, tanHalfH)) * 1.06;
+    return Math.min(62, Math.max(minRadius, needed));
+  }
+
+  const initFitR = computeFitRadius(16.2, 26.5);
   const camCtrl = {
-    target: new THREE.Vector3(0, 1.0, 0),
-    desiredTarget: new THREE.Vector3(0, 1.0, 0),
-    theta: 0.04,       // Azimuth
-    phi: 1.02,         // Elevation from Y axis
-    radius: 26.5,
-    desiredTheta: 0.04,
-    desiredPhi: 1.02,
-    desiredRadius: 26.5,
+    target: new THREE.Vector3(0, 0.9, 0),
+    desiredTarget: new THREE.Vector3(0, 0.9, 0),
+    theta: 0.02,       // Slight cinematic angle
+    phi: 0.96,         // Clean elevated angle showing all 6 desks clearly
+    radius: initFitR,
+    desiredTheta: 0.02,
+    desiredPhi: 0.96,
+    desiredRadius: initFitR,
     dragging: false,
     panning: false,
     lastX: 0, lastY: 0,
   };
 
   function setCameraPreset(name) {
+    currentCamPreset = name;
     document.querySelectorAll('.btn-cam[data-cam]').forEach(b => b.classList.toggle('active', b.dataset.cam === name));
     if (name === 'iso') {
       camCtrl.desiredTarget.set(0, 0.9, 0);
-      camCtrl.desiredTheta = 0.05;
-      camCtrl.desiredPhi = 1.02;
-      camCtrl.desiredRadius = 26.8;
+      camCtrl.desiredTheta = 0.02;
+      camCtrl.desiredPhi = 0.96;
+      camCtrl.desiredRadius = computeFitRadius(16.2, 26.5);
     } else if (name === 'top') {
       camCtrl.desiredTarget.set(0, 0.5, 0);
       camCtrl.desiredTheta = 0.0;
       camCtrl.desiredPhi = 0.14;
-      camCtrl.desiredRadius = 31.0;
+      camCtrl.desiredRadius = computeFitRadius(16.5, 31.0);
     } else if (name === 'bottleneck') {
-      camCtrl.desiredTarget.set(-3.2, 1.2, 0);
-      camCtrl.desiredTheta = -0.35;
-      camCtrl.desiredPhi = 1.08;
-      camCtrl.desiredRadius = 14.5;
+      camCtrl.desiredTarget.set(-5.2, 1.1, 0);
+      camCtrl.desiredTheta = -0.18;
+      camCtrl.desiredPhi = 1.02;
+      camCtrl.desiredRadius = computeFitRadius(8.2, 15.0);
     }
   }
 
@@ -1424,7 +1540,7 @@
   renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
   renderer.domElement.addEventListener('wheel', e => {
     e.preventDefault();
-    camCtrl.desiredRadius = Math.max(9, Math.min(44, camCtrl.desiredRadius + e.deltaY * 0.015));
+    camCtrl.desiredRadius = Math.max(9, Math.min(68, camCtrl.desiredRadius + e.deltaY * 0.018));
   }, { passive: false });
 
   // ==================== 8. CARD HOVER RAYCASTER ====================
@@ -1434,8 +1550,13 @@
 
   function handleCardHover(e) {
     if (camCtrl.dragging || camCtrl.panning) { tooltipEl.style.display = 'none'; return; }
-    mouse.x = (e.clientX / window.innerWidth) * 2 - 1;
-    mouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    const rect = renderer.domElement.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) {
+      tooltipEl.style.display = 'none';
+      return;
+    }
+    mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
     raycaster.setFromCamera(mouse, camera);
     const meshes = cards3D.map(o => o.mesh);
     const hits = raycaster.intersectObjects(meshes, false);
@@ -1509,10 +1630,23 @@
     btn.onclick = () => setCameraPreset(btn.dataset.cam);
   });
 
+  function syncViewportSize(refitCam = false) {
+    const w = Math.max(320, container.clientWidth || window.innerWidth);
+    const h = Math.max(240, container.clientHeight || window.innerHeight);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h);
+    if (refitCam) setCameraPreset(currentCamPreset);
+  }
+  if (typeof ResizeObserver !== 'undefined') {
+    new ResizeObserver(() => syncViewportSize(true)).observe(container);
+  }
+
   document.getElementById('btn-zen').onclick = () => {
     document.body.classList.toggle('zen-mode');
     const isZen = document.body.classList.contains('zen-mode');
     document.getElementById('btn-zen').textContent = isZen ? '📋 恢复面板' : '🖥 大屏模式';
+    setTimeout(() => syncViewportSize(true), 300);
   };
 
   document.querySelectorAll('.seg-btn[data-days]').forEach(btn => {
@@ -1543,11 +1677,7 @@
     if (state.mode === 3) initRound(true);
   };
 
-  window.addEventListener('resize', () => {
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-  });
+  window.addEventListener('resize', () => syncViewportSize(true));
 
   // ==================== 10. ANIMATION LOOP ====================
   let lastTime = performance.now();
@@ -1572,31 +1702,52 @@
     // Simulation auto-stepping
     if (state.playing) {
       state.dayTimer += dt * state.speed;
-      if (state.dayTimer >= 1.15) {
+      if (state.dayTimer >= 1.32) {
         state.dayTimer = 0;
         stepOneDay();
       }
     }
 
-    // Card parabolic flights
+    // Card parabolic flights (including 2-stage IN -> Station A dwell -> Station B)
     cards3D.forEach((obj) => {
       if (obj.anim) {
         obj.anim.t += dt / obj.anim.dur;
-        const p = Math.min(1, obj.anim.t);
-        const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
-        obj.mesh.position.lerpVectors(obj.anim.start, obj.anim.end, ease);
-        obj.mesh.position.y += Math.sin(p * Math.PI) * obj.anim.arc;
-        obj.mesh.rotation.z = Math.sin(p * Math.PI) * (obj.anim.arc > 1 ? -0.18 : 0);
-        if (p >= 1) {
-          obj.mesh.position.copy(obj.anim.end);
-          obj.mesh.rotation.set(0, 0, 0);
-          obj.anim = null;
+        if (obj.anim.t >= 0) {
+          const p = Math.min(1, obj.anim.t);
+          const ease = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+          obj.mesh.position.lerpVectors(obj.anim.start, obj.anim.end, ease);
+          obj.mesh.position.y += Math.sin(p * Math.PI) * obj.anim.arc;
+          obj.mesh.rotation.z = Math.sin(p * Math.PI) * (obj.anim.arc > 1 ? -0.18 : 0);
+          if (p >= 1) {
+            obj.mesh.position.copy(obj.anim.end);
+            obj.mesh.rotation.set(0, 0, 0);
+            const doneCb = obj.anim.onDone;
+            if (doneCb) doneCb();
+            if (obj.animQueue && obj.animQueue.length > 0) {
+              obj.anim = obj.animQueue.shift();
+            } else {
+              obj.anim = null;
+            }
+          }
         }
       }
       if (obj.tokenGroup.visible) {
         obj.tokenGroup.rotation.y = tSec * 2.2;
       }
     });
+
+    // Station A cyan processing halo pulse
+    if (stationARingMat) {
+      if (stationAPulseTimer > 0) {
+        stationAPulseTimer = Math.max(0, stationAPulseTimer - dt);
+        const k = Math.min(1, stationAPulseTimer / 0.35);
+        stationARingMat.opacity = 0.72 * k;
+        stationAGlow.intensity = 1.65 * k;
+      } else {
+        stationARingMat.opacity *= 0.86;
+        stationAGlow.intensity *= 0.86;
+      }
+    }
 
     // Flying red rope tokens arcing from Bottleneck B back to Station 0!
     for (let i = flyingTokens.length - 1; i >= 0; i--) {
